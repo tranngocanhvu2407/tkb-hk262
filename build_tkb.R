@@ -44,6 +44,9 @@ if (!file.exists(excel_file)) {
 cat("File TKB:", excel_file, "\n")
 sheet_tkb   <- "Sheet1"          # sheet tổng hợp TKB của khoa
 sheet_gv    <- "DS GIANG VIEN"   # dùng để bổ sung Mã GV còn thiếu
+# Mục "Danh sách giảng viên HK262": các môn của bộ môn dưới đây + GV trưởng nhóm
+sheet_nhom  <- "GV Truong nhom HP"                          # cột: Mã MH | Tên học phần | TÊN GV TRƯỞNG NHÓM HP
+bm_ds       <- "Bộ môn Sản xuất sản phẩm đa phương tiện"   # dùng khi không có sheet trên
 template    <- "template.html"
 output_html <- "index.html"
 # Link chia sẻ chính thức (để nút "Sao chép link" tạo link riêng cho từng GV).
@@ -133,11 +136,31 @@ rows <- lapply(seq_len(nrow(df)), function(i) list(
   w = I(df$w[[i]]), bm = d_bm$i[i], dc = df$dc[i], cn = df$cn[i]
 ))
 
+# ---- Danh sách môn cho mục "Danh sách giảng viên HK262" ------------
+nhom <- tryCatch({
+  d <- read_excel(excel_file, sheet = sheet_nhom, skip = 1, col_types = "text")
+  names(d) <- trimws(names(d))
+  cmh <- grep("^Mã MH$", names(d), value = TRUE)[1]
+  chp <- grep("^Tên học phần$|^Tên HP$", names(d), value = TRUE)[1]
+  ctn <- grep("TRƯỞNG NHÓM", toupper(names(d)), value = TRUE)[1]
+  ctn <- names(d)[toupper(names(d)) == ctn][1]
+  x <- data.frame(mh = s(d[[cmh]]), hp = s(d[[chp]]), tn = s(d[[ctn]]))
+  x[grepl("^[0-9]{2}[A-Z]", x$mh), ]
+}, error = function(e) NULL)
+if (is.null(nhom) || nrow(nhom) == 0) {
+  x <- unique(df[df$bm == bm_ds, c("mh", "hp")])
+  nhom <- data.frame(mh = x$mh, hp = x$hp, tn = "")
+  cat("Không đọc được sheet", sheet_nhom, "- lấy", nrow(nhom), "môn của", bm_ds, "\n")
+} else cat("Danh sách giảng viên:", nrow(nhom), "môn (sheet", sheet_nhom, ")\n")
+khong_co <- setdiff(nhom$mh, df$mh)
+if (length(khong_co)) cat("Lưu ý: môn không có trong TKB:", paste(khong_co, collapse = ", "), "\n")
+nhom$bm <- df$bm[match(nhom$mh, df$mh)]; nhom$bm[is.na(nhom$bm)] <- ""
+
 data <- list(
   hk = hoc_ky, w0 = tuan_dau, d0 = format(ngay_tuan19),
   dot = dot, nguon = basename(excel_file),
   capnhat = format(Sys.time(), "%d/%m/%Y %H:%M"), share_url = share_url,
-  lop = d_lop$u, ng = d_ng$u, bm = d_bm$u, rows = rows
+  lop = d_lop$u, ng = d_ng$u, bm = d_bm$u, nhom = nhom, rows = rows
 )
 js <- toJSON(data, auto_unbox = TRUE, dataframe = "rows")
 js <- gsub("<", "\\\\u003c", js)                       # an toàn khi nhúng vào <script>

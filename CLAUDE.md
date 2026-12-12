@@ -13,12 +13,13 @@ File này là "bộ nhớ" của dự án. Khi muốn sửa hoặc thêm chức 
 - `build_tkb.R` (R, gói `readxl`, `jsonlite`): đọc Excel → chuẩn hoá → chèn JSON vào chỗ `/*__TKB_DATA__*/` của `template.html` → ghi `index.html`. Tự `setwd()` về thư mục chứa script; nếu thư mục chỉ có một file `.xlsx` thì dùng luôn, không thì hỏi `file.choose()`. Cuối script hỏi có đẩy lên GitHub không (chỉ khi thư mục đã là repo git).
 - `template.html`: toàn bộ giao diện (HTML, CSS, JS thuần, font Be Vietnam Pro). Không dùng thư viện.
 - `index.html`: sản phẩm dựng ra; là file duy nhất GitHub Pages phục vụ.
+- Mục "Danh sách giảng viên HK262": danh sách môn và GV trưởng nhóm đọc từ sheet `GV Truong nhom HP` (cột Mã MH, Tên học phần, TÊN GV TRƯỞNG NHÓM HP; biến `sheet_nhom`). Nếu không có sheet này thì lấy mọi môn của bộ môn `bm_ds` (mặc định Bộ môn Sản xuất sản phẩm đa phương tiện) và để trống trưởng nhóm.
 - Mã GV thiếu được bổ sung theo tên từ chính TKB rồi từ sheet `DS GIANG VIEN` (chỉ lấy mã + tên, **không** lấy email, số điện thoại).
 - **Không bao giờ đưa file Excel lên GitHub** (`.gitignore` chặn `*.xlsx`).
 
 ## Dữ liệu trong trang (`const D`)
 
-`{hk, w0, d0, dot:[{ten,tu,den}], nguon, capnhat, share_url, lop:[...], ng:[...], bm:[...], rows:[...]}`. Mỗi `row`: `mh, lhp, hp, tc, lop(idx), kh, ng(idx), d (2..8 = Thứ 2..CN), ts, te (tiết), p (phòng), gv (mã), gvn (tên), ss, sc, w:[tuần], bm(idx), dc (GDQP), cn (ghi chú cập nhật)`.
+`{hk, w0, d0, dot:[{ten,tu,den}], nguon, capnhat, share_url, lop:[...], ng:[...], bm:[...], nhom:[{mh,hp,tn,bm}], rows:[...]}`. Mỗi `row`: `mh, lhp, hp, tc, lop(idx), kh, ng(idx), d (2..8 = Thứ 2..CN), ts, te (tiết), p (phòng), gv (mã), gvn (tên), ss, sc, w:[tuần], bm(idx), dc (GDQP), cn (ghi chú cập nhật)`.
 
 ## Quy tắc hiển thị
 
@@ -31,17 +32,24 @@ File này là "bộ nhớ" của dự án. Khi muốn sửa hoặc thêm chức 
 
 ## Điều hướng (hash)
 
-`#home` trang chủ (ô tìm, tiến độ học kỳ, danh bạ GV) · `#gv-<mã GV>` (GV không có mã: `#gv-<tên không dấu>`) · `#mh-<mã môn viết thường>` · `#p-<phòng, dấu chấm thành gạch>`. Trang chi tiết có "← Tất cả giảng viên", ô tra cứu nhanh và 4 tab: Lưới tuần, Lịch theo ngày, Danh sách, Lớp chưa phân công (chỉ với GV). `localStorage`: `tkb-last` (lần xem cuối), `tkb-view` (tab).
+`#home` trang chủ (ô tìm, tiến độ học kỳ, danh bạ GV) · `#ds-gv` Danh sách giảng viên HK262 (tab Theo môn: 14 thẻ môn, trưởng nhóm, bảng GV với Mã GV, số LHP, số tiết, tiết từng đợt, cơ sở; tab Theo giảng viên: mỗi GV một dòng với các môn dạy; ô lọc; Sao chép bảng ra Excel) · `#gv-<mã GV>` (GV không có mã: `#gv-<tên không dấu>`) · `#mh-<mã môn viết thường>` · `#p-<phòng, dấu chấm thành gạch>`. Trang chi tiết có "← Tất cả giảng viên", ô tra cứu nhanh và 4 tab: Lưới tuần, Lịch theo ngày, Danh sách, Lớp chưa phân công (chỉ với GV). `localStorage`: `tkb-last` (lần xem cuối), `tkb-view` (tab).
 
 ## Thiết kế
 
 Giống web nctt-web: đỏ `#d13b23`, xanh nhạt `--sky`, chữ gần đen, nút đen; tiêu đề Thứ màu vàng như mẫu TKB của bộ môn; có chế độ tối qua `light-dark()`. Đọc tốt ở 390px và desktop. Có `<meta name="robots" content="noindex">` để hạn chế Google lập chỉ mục.
 
+## Số liệu mục Danh sách giảng viên
+
+- Số LHP đếm theo mã LHP riêng (nhóm con 0501, 0502 tính riêng), khớp cột "Tổng số LHP" của sheet `Thống kê BM Sản xuất` (14 môn, 494 LHP, 97 GV, 24.825 tiết với file ngày 12/12/2026).
+- Số tiết = (tiết cuối − tiết đầu + 1) × số tuần học; tiết theo đợt tính theo các tuần rơi vào từng đợt.
+- Trưởng nhóm khớp theo tên (bỏ dấu) với Tên CBGD; trang GV hiển thị thêm "Trưởng nhóm HP: …".
+
 ## Kiểm tra trước khi phát hành
 
 1. `Rscript build_tkb.R` không lỗi, số dòng khớp Excel.
 2. Đối chiếu tổng tiết 1–2 GV với Excel (vd Dương Đặng Hà My: 675 tiết = 234 + 234 + 207).
-3. Playwright ở 1280px và 390px, không có `pageerror`; thử Back của trình duyệt.
+3. Playwright ở 1280px và 390px, không có `pageerror`, không cuộn ngang; thử Back của trình duyệt, trang `#ds-gv` (lọc, hai tab, bấm tên GV rồi Back).
+4. Đối chiếu số LHP từng môn của `#ds-gv` với sheet `Thống kê BM Sản xuất`.
 
 ## Triển khai (GitHub Pages)
 

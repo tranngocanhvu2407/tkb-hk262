@@ -2,6 +2,8 @@
 
 Web để giảng viên tự tra lịch dạy HK262 (tuần 19–39, từ 11/01/2027): gõ tên hoặc mã GV, xem lưới Thứ × Ca, lọc theo đợt và tuần, xem lịch từng ngày, cảnh báo trùng lịch, tìm lớp chưa phân công và tải lịch về Google Calendar/Outlook.
 
+Mục **Danh sách giảng viên HK262** (`#ds-gv`) liệt kê 14 môn của Bộ môn Sản xuất sản phẩm đa phương tiện: giảng viên trưởng nhóm, từng giảng viên giảng dạy, số lớp học phần, số tiết theo đợt; xem theo môn hoặc theo giảng viên và chép ra Excel.
+
 **Link web:** `https://<tài-khoản>.github.io/tkb-hk262/` (xem mục *About* của repo).
 
 ## Các file

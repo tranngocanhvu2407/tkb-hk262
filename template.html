@@ -69,11 +69,12 @@ pre,.scroll{overflow-x:auto}
       </div>
     </div>
     <ul class="dots" id="dots"></ul>
+    <a class="hlink" href="#ds-gv">Danh sách giảng viên HK262 · <span id="dsCnt">14 môn</span> →</a>
   </div>
 </header>
 <header class="top hide" id="top">
   <div class="wrap">
-    <div class="bar"><a href="#home" class="back" id="back">← Tất cả giảng viên</a><div class="slot" id="slotTop"></div></div>
+    <div class="bar"><nav class="nav"><a href="#home" class="back" id="back">← Tất cả giảng viên</a><a href="#ds-gv" class="back">Danh sách GV HK262</a></nav><div class="slot" id="slotTop"></div></div>
     <h1 id="wname"></h1>
     <p class="sub" id="wsub"></p>
     <div class="tabs" role="tablist" id="tabs">
@@ -241,6 +242,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .dir .names small{color:var(--mute)}
 </style>
 <section class="wrap intro" id="intro">
+  <div class="dsband"><div><h2>Danh sách giảng viên HK262</h2><p id="dsBandP">Các môn của bộ môn: giảng viên trưởng nhóm, giảng viên giảng dạy, số lớp học phần và số tiết theo từng đợt.</p></div><a class="btn pri" href="#ds-gv">Xem danh sách</a></div>
   <div class="steps">
     <div><b>1. Gõ tên hoặc mã GV</b><p>Không cần dấu: “ha my”, “2001103203”. Cũng tra được theo tên môn hoặc phòng.</p></div>
     <div><b>2. Chọn đợt hoặc tuần</b><p>Bấm vào ô tuần 19–39 để xem đúng lịch tuần đó kèm ngày cụ thể.</p></div>
@@ -276,6 +278,45 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:15px}
 .tiet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px;margin:0 0 14px}
 .tiet span b{color:var(--ink)}
 </style>
+<style>
+.hlink{display:inline-block;margin-top:14px;padding:11px 16px;border-radius:10px;background:#fff;color:var(--red);font-weight:700;text-decoration:none}
+.hlink:hover{text-decoration:underline}
+.top .nav{display:flex;flex-wrap:wrap;gap:0 18px}
+.dsband{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;background:var(--sky);color:var(--skyink);border-radius:14px;padding:18px 20px;margin:0 0 26px}
+.dsband h2{margin:0 0 4px;font-size:22px}.dsband p{margin:0;max-width:70ch}
+.dsband .btn.pri{background:var(--skyink);color:var(--sky);border-color:var(--skyink);text-decoration:none;display:inline-flex;align-items:center}
+.dsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:20px 0 4px}
+.dsbar input{flex:1 1 260px;max-width:440px;padding:10px 14px;min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.jump{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.jump button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;min-height:40px}
+.jump button:hover{border-color:var(--ink)}
+.dsc{border:1px solid var(--line);border-radius:14px;margin:16px 0;overflow:hidden;scroll-margin-top:72px}
+.dsc>header{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:flex-start;padding:14px 16px;background:var(--soft)}
+.dsc h3{margin:0;font-size:20px;line-height:1.2}
+.dsc .m{color:var(--mute);font-size:14px;margin:2px 0 0}
+.lead{display:inline-block;background:var(--sky);color:var(--skyink);font-weight:700;font-size:14px;padding:4px 10px;border-radius:8px;margin-top:8px}
+.nums{display:flex;gap:20px;font-size:13px;color:var(--mute)}.nums b{display:block;font-size:22px;color:var(--ink);line-height:1.1}
+.nums a{color:var(--red);font-weight:600;font-size:14px;align-self:center}
+.tb a{color:inherit;font-weight:600;text-decoration-color:var(--red);text-underline-offset:3px}
+.tb td.n{text-align:right;font-variant-numeric:tabular-nums}.tb th.n{text-align:right}
+.tag2{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--red);color:#fff;margin-left:6px;vertical-align:1px}
+.tb tr.tn td{background:light-dark(#f2f8ff,#16202a)}
+.dsc .none{padding:14px 16px;color:var(--mute)}
+@media(max-width:600px){.stack td.n{text-align:start}.stack td.i{display:none}}
+</style>
+<header class="top hide" id="dsTop">
+  <div class="wrap">
+    <div class="bar"><a href="#home" class="back">← Trang chủ</a><div class="slot" id="slotDs"></div></div>
+    <h1>Danh sách giảng viên HK262</h1>
+    <p class="sub" id="dsSub"></p>
+    <div class="tabs" role="tablist" id="dsTabs">
+      <button role="tab" data-t="mon" aria-selected="true">Theo môn</button>
+      <button role="tab" data-t="gv" aria-selected="false">Theo giảng viên</button>
+    </div>
+  </div>
+</header>
+<main class="wrap hide" id="dsView"></main>
+
 <div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlg" id="dlg"></div></div>
 
 <footer>
@@ -393,11 +434,13 @@ function clashes(rows){const out=[];
   return out}
 
 /* ---------- render ---------- */
-function render(){const o=S.sel;
-  $('#intro').classList.toggle('hide',!!o);$('#hero').classList.toggle('hide',!!o);for(const id of['#top','#who','#ctl','#view'])$(id).classList.toggle('hide',!o);
-  const slot=o?$('#slotTop'):$('#slotHome');if($('#sbox').parentElement!==slot)slot.append($('#sbox'));
-  q.placeholder=o?'Tra cứu giảng viên, môn, phòng khác…':'Gõ tên hoặc mã giảng viên, tên môn, phòng…';
-  document.title=o?o.label+' · Lịch giảng '+D.hk:'Lịch giảng '+D.hk;
+function render(){const o=S.sel,ds=S.page==='ds';
+  $('#intro').classList.toggle('hide',!!o||ds);$('#hero').classList.toggle('hide',!!o||ds);for(const id of['#top','#who','#ctl','#view'])$(id).classList.toggle('hide',!o);
+  $('#dsTop').classList.toggle('hide',!ds);$('#dsView').classList.toggle('hide',!ds);
+  const slot=ds?$('#slotDs'):o?$('#slotTop'):$('#slotHome');if($('#sbox').parentElement!==slot)slot.append($('#sbox'));
+  q.placeholder=o||ds?'Tra cứu giảng viên, môn, phòng khác…':'Gõ tên hoặc mã giảng viên, tên môn, phòng…';
+  document.title=ds?'Danh sách giảng viên '+D.hk:o?o.label+' · Lịch giảng '+D.hk:'Lịch giảng '+D.hk;
+  if(ds){renderDs();return}
   if(!o)return;
   $('#back').textContent=o.type==='gv'?'← Tất cả giảng viên':'← Trang chủ';
   const all=rowsSel();
@@ -423,7 +466,8 @@ function renderWho(o,all,cl){
   const perW=WEEKS.map(w=>all.reduce((s,r)=>s+(r.w.includes(w)?r.dur:0),0));
   const lhps=new Set(all.map(r=>r.base)).size;
   if(o.type==='gv'){
-    $('#wsub').textContent=[o.code?'Mã GV '+o.code:'Chưa có mã GV trong file',[...new Set(all.map(r=>r.bmS))].filter(Boolean).join(', ')].join(' · ');
+    const tnm=(D.nhom||[]).filter(c=>c.tn&&norm(c.tn)===norm(o.label)).map(c=>c.hp);
+    $('#wsub').textContent=[o.code?'Mã GV '+o.code:'Chưa có mã GV trong file',[...new Set(all.map(r=>r.bmS))].filter(Boolean).join(', '),tnm.length?'Trưởng nhóm HP: '+tnm.join(', '):''].filter(Boolean).join(' · ');
     $('#stats').innerHTML=[[lhps,'lớp học phần'],[new Set(all.map(r=>r.mh)).size,'môn học'],[tiet,'tổng số tiết (tuần 19–39)'],...perDot.map((v,i)=>[v,'tiết '+DOT[i].ten.toLowerCase()]),[Math.max(...perW),'tiết ở tuần nhiều nhất']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
   }else{
     const gvs=new Set(all.filter(r=>r.who).map(r=>r.who));const un=new Set(all.filter(r=>!r.who).map(r=>r.base));
@@ -514,6 +558,56 @@ function renderFree(all){const mine=[...new Set(all.map(r=>r.mh))];
 $('#vFree').addEventListener('change',e=>{if(e.target.id==='fMh'){freeMh=e.target.value;freeMore=60}if(e.target.id==='fOnly')freeOnly=e.target.checked;render()});
 $('#vFree').addEventListener('click',e=>{if(e.target.id==='fMore'){freeMore+=60;render()}});
 
+/* ---------- Danh sách giảng viên HK262 (theo môn / theo giảng viên) ---------- */
+let DS=null;S.dsTab='mon';S.dsQ='';
+const gvH=new Map(IDX.filter(o=>o.type==='gv').map(o=>[o.key,o.h]));
+const mhH=new Map(IDX.filter(o=>o.type==='mh').map(o=>[o.key,o.h]));
+const lnk=(h,t)=>h?`<a href="#${esc(h)}">${esc(t)}</a>`:esc(t);
+const dotT=r=>DOT.map(d=>r.dur*r.w.filter(w=>w>=d.tu&&w<=d.den).length);
+const lastName=n=>String(n).trim().split(/\s+/).pop();
+function dsCompute(){if(DS)return DS;
+  const courses=(D.nhom||[]).map(c=>{const rows=R.filter(r=>r.mh===c.mh);const m=new Map();
+    for(const r of rows){if(!r.who)continue;const g=m.get(r.who)||{who:r.who,name:r.gvn||r.gv,code:r.gv,l:new Set(),t:0,dt:DOT.map(()=>0),cs:new Set()};
+      g.l.add(r.lhp);g.t+=r.dur*r.w.length;const dd=dotT(r);g.dt=g.dt.map((v,i)=>v+dd[i]);g.cs.add(r.cs);m.set(r.who,g)}
+    const gvs=[...m.values()].map(g=>({...g,tn:!!c.tn&&norm(g.name)===norm(c.tn)})).sort((a,b)=>b.tn-a.tn||b.l.size-a.l.size||lastName(a.name).localeCompare(lastName(b.name),'vi'));
+    return {...c,rows,gvs,lhp:new Set(rows.map(r=>r.lhp)).size,un:new Set(rows.filter(r=>!r.who).map(r=>r.lhp)).size,
+      t:rows.reduce((s2,r)=>s2+r.dur*r.w.length,0),tc:rows[0]?.tc||'',kh:[...new Set(rows.map(r=>r.kh))].filter(Boolean),ng:[...new Set(rows.map(r=>r.ngS))].filter(Boolean)}});
+  const by=new Map();
+  for(const c of courses)for(const g of c.gvs){const x=by.get(g.who)||{who:g.who,name:g.name,code:g.code,c:[],l:0,t:0,dt:DOT.map(()=>0)};
+    x.c.push({hp:c.hp,mh:c.mh,tn:g.tn,l:g.l.size});x.l+=g.l.size;x.t+=g.t;x.dt=x.dt.map((v,i)=>v+g.dt[i]);by.set(g.who,x)}
+  const gvs=[...by.values()].sort((a,b)=>lastName(a.name).localeCompare(lastName(b.name),'vi')||a.name.localeCompare(b.name,'vi'));
+  return DS={courses,gvs}}
+let dsTable=[];
+function renderDs(){const {courses,gvs}=dsCompute();const f=norm(S.dsQ).trim();
+  const bm=[...new Set(courses.map(c=>c.bm))].filter(Boolean).join(', ');
+  const L=courses.reduce((a,c)=>a+c.lhp,0),T=courses.reduce((a,c)=>a+c.t,0),U=courses.reduce((a,c)=>a+c.un,0);
+  $('#dsSub').textContent=[bm,courses.length+' môn',gvs.length+' giảng viên',L+' lớp học phần'].filter(Boolean).join(' · ');
+  for(const b of $('#dsTabs').children)b.setAttribute('aria-selected',b.dataset.t===S.dsTab);
+  let h=`<div class="dsbar"><input id="dsQ" type="search" autocomplete="off" placeholder="Lọc theo tên giảng viên hoặc tên môn…" aria-label="Lọc danh sách" value="${esc(S.dsQ)}"><button class="btn" id="dsCopy" type="button">Sao chép bảng</button></div>`;
+  h+=`<div class="stats">${[[courses.length,'môn học'],[gvs.length,'giảng viên'],[L,'lớp học phần'],[T,'tổng số tiết'],...DOT.map((d,i)=>[courses.reduce((a,c)=>a+c.gvs.reduce((b,g)=>b+g.dt[i],0),0),'tiết '+d.ten.toLowerCase()]),[U,'LHP chưa phân công']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
+  const dh=DOT.map(d=>`<th class="n">${esc(d.ten)}</th>`).join('');
+  if(S.dsTab==='mon'){
+    const vis=courses.map(c=>{const hit=!f||norm(c.hp+' '+c.mh).includes(f);return {...c,show:hit?c.gvs:c.gvs.filter(g=>norm(g.name+' '+g.code).includes(f))}}).filter(c=>c.show.length||(!f));
+    dsTable=[['Môn học','Mã MH','STT','Giảng viên','Mã GV','Vai trò','Số LHP','Số tiết',...DOT.map(d=>d.ten),'Cơ sở']];
+    h+=`<div class="jump" aria-label="Đi tới môn">${vis.map(c=>`<button type="button" data-j="${esc(c.mh)}">${esc(c.hp)}</button>`).join('')}</div>`;
+    h+=vis.length?vis.map((c,ci)=>{c.show.forEach((g,i)=>dsTable.push([c.hp,c.mh,i+1,g.name,g.code,g.tn?'Trưởng nhóm HP':'',g.l.size,g.t,...g.dt,[...g.cs].sort().join(', ')]));
+      return `<section class="dsc" id="dsc-${esc(c.mh)}"><header><div><h3>${ci+1}. ${esc(c.hp)}</h3><p class="m">${esc(c.mh)}${c.tc?' · '+esc(c.tc)+' tín chỉ':''}${c.kh.length?' · '+esc(c.kh.join(', ')):''}${c.ng.length?' · '+esc(c.ng.join(', ')):''}</p>${c.tn?`<span class="lead">Trưởng nhóm HP: ${esc(c.tn)}</span>`:''}</div>
+      <div class="nums"><span><b>${c.gvs.length}</b>giảng viên</span><span><b>${c.lhp}</b>LHP</span><span><b>${c.t}</b>tiết</span>${c.un?`<span><b>${c.un}</b>chưa có GV</span>`:''}${mhH.get(c.mh)?`<a href="#${esc(mhH.get(c.mh))}">Xem lịch môn →</a>`:''}</div></header>
+      ${c.show.length?`<div class="scroll"><table class="tb stack"><thead><tr><th>STT</th><th>Giảng viên</th><th>Mã GV</th><th class="n">Số LHP</th><th class="n">Số tiết</th>${dh}<th>Cơ sở</th></tr></thead><tbody>${c.show.map((g,i)=>`<tr class="${g.tn?'tn':''}"><td class="i">${i+1}</td><td>${lnk(gvH.get(g.who),g.name)}${g.tn?'<span class="tag2">Trưởng nhóm</span>':''}</td><td>${esc(g.code||'—')}</td><td class="n">${g.l.size}</td><td class="n">${g.t}</td>${g.dt.map(v=>`<td class="n">${v||'–'}</td>`).join('')}<td>${esc([...g.cs].sort().join(', '))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="none">Môn này chưa có lịch trong file TKB.</div>'}</section>`}).join(''):'<div class="empty-msg" style="margin-top:16px">Không có giảng viên hay môn nào khớp.</div>';
+  }else{
+    const vis=gvs.filter(g=>!f||norm(g.name+' '+g.code+' '+g.c.map(x=>x.hp).join(' ')).includes(f));
+    dsTable=[['STT','Giảng viên','Mã GV','Môn giảng dạy','Trưởng nhóm HP','Số môn','Số LHP','Số tiết',...DOT.map(d=>d.ten)]];
+    vis.forEach((g,i)=>dsTable.push([i+1,g.name,g.code,g.c.map(x=>`${x.hp} (${x.l})`).join('; '),g.c.filter(x=>x.tn).map(x=>x.hp).join('; '),g.c.length,g.l,g.t,...g.dt]));
+    h+=vis.length?`<div class="scroll" style="margin-top:16px"><table class="tb stack"><thead><tr><th>STT</th><th>Giảng viên</th><th>Mã GV</th><th>Môn giảng dạy (số LHP)</th><th class="n">Số LHP</th><th class="n">Số tiết</th>${dh}</tr></thead><tbody>${vis.map((g,i)=>`<tr><td class="i">${i+1}</td><td>${lnk(gvH.get(g.who),g.name)}</td><td>${esc(g.code||'—')}</td><td>${g.c.map(x=>`${lnk(mhH.get(x.mh),x.hp)} (${x.l})${x.tn?'<span class="tag2">Trưởng nhóm</span>':''}`).join('<br>')}</td><td class="n">${g.l}</td><td class="n">${g.t}</td>${g.dt.map(v=>`<td class="n">${v||'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty-msg" style="margin-top:16px">Không có giảng viên nào khớp.</div>';
+  }
+  h+=`<p class="hint">Số LHP đếm theo mã lớp học phần (mỗi nhóm con tính riêng). Số tiết = số tiết mỗi buổi × số tuần học. Bấm tên giảng viên để xem lịch dạy.</p>`;
+  $('#dsView').innerHTML=h}
+$('#dsTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.dsTab=b.dataset.t;renderDs()});
+$('#dsView').addEventListener('input',e=>{if(e.target.id!=='dsQ')return;const el=e.target,pos=el.selectionStart;S.dsQ=el.value;renderDs();const n=$('#dsQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}});
+$('#dsView').addEventListener('click',async e=>{const j=e.target.closest('[data-j]');if(j){document.getElementById('dsc-'+j.dataset.j)?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(e.target.id==='dsCopy'){const ok=await copy(dsTable.map(r=>r.map(c=>String(c??'').replace(/\t|\n/g,' ')).join('\t')).join('\n'));toast(ok?'Đã chép bảng — dán (Ctrl+V) vào Excel/Google Sheets.':'Trình duyệt chặn sao chép.')}});
+{const n=(D.nhom||[]).length;$('#dsCnt').textContent=n+' môn';if(!n){for(const a of document.querySelectorAll('a[href="#ds-gv"]'))a.classList.add('hide');$('.dsband').classList.add('hide')}}
+
 /* ---------- chi tiết ---------- */
 function openDlg(id){const r0=R[id];const all=rowsSel();const b=blocks(all).find(x=>x.rows.some(y=>y.id===id))||{...r0,rows:[r0],ps:[r0.p]};
   const nxt=b.w.map(w=>dateOf(w,b.d)).find(d=>d>=today);
@@ -563,6 +657,8 @@ $('#bIcs').addEventListener('click',async()=>{const name=`TKB_${D.hk}_${slug(S.s
 /* ---------- khởi động ---------- */
 S.view=store.get('tkb-view')||'grid';
 function fromHash(){const h=location.hash.slice(1);let o=byHash(h);
+  if(h==='ds-gv'){const was=S.page;S.page='ds';S.sel=null;if(was!=='ds')window.scrollTo(0,0);render();return}
+  if(S.page==='ds'){S.page=null;window.scrollTo(0,0)}
   if(!h){const last=byHash(store.get('tkb-last')||'');if(last){history.replaceState(null,'','#'+last.h);o=last}}
   const prev=S.sel;S.sel=o||null;if(o){store.set('tkb-last',o.h);if(o.type!=='gv'&&S.view==='free')S.view='grid'}else if(h==='home')store.set('tkb-last','');
   if(prev!==S.sel){S.hue={};window.scrollTo(0,0)}render()}
