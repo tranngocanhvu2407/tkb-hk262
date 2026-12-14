@@ -18,7 +18,7 @@ File Excel không được đưa lên repo.
 
 ## Cập nhật khi TKB thay đổi
 
-1. Chép file Excel mới vào thư mục `~/tkb-hk262` trên máy.
+1. Chép file Excel mới vào thư mục `~/tkb-hk262` trên máy: file TKB gốc (có sheet `Sheet1`) và nếu có, các file điều chỉnh GV (có cột `Mã LHP`, `GV cũ`, `GV mới`, vd `BM_SX-Đieu_chinh_13.12.xlsx`). Script tự nhận ra và áp điều chỉnh lên TKB gốc.
 2. Mở `build_tkb.R` trong RStudio, bấm **Source**.
 3. Khi được hỏi "Đẩy index.html mới lên GitHub luôn? (y/n)", gõ `y`. Web tự cập nhật sau 1–2 phút.
 

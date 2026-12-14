@@ -30,19 +30,38 @@ if (!is.null(script_dir)) setwd(script_dir)
 cat("Thư mục làm việc:", getwd(), "\n")
 
 args        <- commandArgs(trailingOnly = TRUE)
-excel_file  <- if (length(args) >= 1) args[1] else "TKB_BM_HK262.xlsx"
+sheet_tkb   <- "Sheet1"          # sheet tổng hợp TKB của khoa
+xl_all <- list.files(pattern = "\\.xlsx$")
+xl_all <- xl_all[!startsWith(xl_all, "~$")]
+co_sheet <- function(f, sh) tryCatch(sh %in% excel_sheets(f), error = function(e) FALSE)
+
+# File TKB gốc: tham số thứ 1, hoặc TKB_BM_HK262.xlsx, hoặc file .xlsx có sheet "Sheet1"
+excel_file <- if (length(args) >= 1) args[1] else "TKB_BM_HK262.xlsx"
 if (!file.exists(excel_file)) {
-  xl <- list.files(pattern = "\\.xlsx$")
-  xl <- xl[!startsWith(xl, "~$")]
-  if (length(xl) == 1) {
-    excel_file <- xl                       # chỉ có 1 file Excel trong thư mục -> dùng luôn
+  goc <- Filter(function(f) co_sheet(f, sheet_tkb), xl_all)
+  if (length(goc) == 1) {
+    excel_file <- goc
   } else if (interactive()) {
-    cat("Hãy chọn file Excel TKB...\n")
+    cat("Hãy chọn file Excel TKB gốc (có sheet", sheet_tkb, ")...\n")
     excel_file <- file.choose()
   } else stop("Không tìm thấy file Excel TKB trong ", getwd())
 }
 cat("File TKB:", excel_file, "\n")
-sheet_tkb   <- "Sheet1"          # sheet tổng hợp TKB của khoa
+
+# File điều chỉnh GV: các file .xlsx khác trong thư mục có cột "Mã LHP" và "GV mới"
+# (vd BM_SX-Đieu_chinh_13.12.xlsx). Áp theo thứ tự ngày sửa file, file sau ghi đè file trước.
+la_dieu_chinh <- function(f) {
+  for (sh in tryCatch(excel_sheets(f), error = function(e) character())) {
+    h <- suppressMessages(read_excel(f, sheet = sh, col_names = FALSE, n_max = 12, col_types = "text"))
+    if (any(apply(h, 1, function(r) all(c("Mã LHP", "GV mới") %in% trimws(r))))) return(TRUE)
+  }
+  FALSE
+}
+dc_files <- if (length(args) >= 2) args[-1] else
+  Filter(la_dieu_chinh, setdiff(xl_all, basename(excel_file)))
+dc_files <- dc_files[order(file.mtime(dc_files))]
+if (length(dc_files)) cat("File điều chỉnh:", paste(dc_files, collapse = ", "), "\n")
+
 sheet_gv    <- "DS GIANG VIEN"   # dùng để bổ sung Mã GV còn thiếu
 # Mục "Danh sách giảng viên HK262": các môn của bộ môn dưới đây + GV trưởng nhóm
 sheet_nhom  <- "GV Truong nhom HP"                          # cột: Mã MH | Tên học phần | TÊN GV TRƯỞNG NHÓM HP
@@ -94,6 +113,43 @@ df <- data.frame(
 )
 df <- df[df$lhp != "" & df$thu != "" & df$tiet != "", ]
 
+# ---- Áp dụng file điều chỉnh giảng viên ------------------------------
+#  Mỗi dòng: Mã LHP | GV cũ | Mã GV mới | GV mới. Mã LHP "_05" áp cho cả các nhóm
+#  con "_0501", "_0502"... Web chỉ hiện GV mới, không ghi lại lịch sử thay đổi.
+#  (Cột "Ghi chú cập nhật" của TKB gốc cũng không đưa lên web.)
+adj <- list()
+for (f in dc_files) for (sh in excel_sheets(f)) {
+  h  <- suppressMessages(read_excel(f, sheet = sh, col_names = FALSE, n_max = 12, col_types = "text"))
+  hr <- which(apply(h, 1, function(r) all(c("Mã LHP", "GV mới") %in% trimws(r))))[1]
+  if (is.na(hr)) next
+  a <- read_excel(f, sheet = sh, skip = hr - 1, col_types = "text")
+  names(a) <- trimws(names(a))
+  col <- function(n) if (n %in% names(a)) s(a[[n]]) else rep("", nrow(a))
+  a <- data.frame(mon = col("Môn"), lhp = col("Mã LHP"), thu = col("Thứ"), tiet = col("Tiết"),
+                  tuan = col("Tuần học"), cu = col("GV cũ"), moi = col("GV mới"),
+                  ma_moi = ma_gv(col("Mã GV mới")), gc = col("Ghi chú"))
+  a <- a[a$lhp != "" & a$moi != "", ]
+  nhan <- if (grepl("[0-9]", sh)) sh else sub("\\.xlsx$", "", basename(f))   # vd "Điều chỉnh GV 13.12"
+  doi <- 0; san <- 0
+  for (i in seq_len(nrow(a))) {
+    idx <- grepl(paste0("^", gsub("([.])", "\\\\\\1", a$lhp[i]), "([0-9]{2})?$"), df$lhp)
+    if (!any(idx)) { cat("  ! Không thấy LHP", a$lhp[i], "trong TKB\n"); next }
+    if (all(df$gvn[idx] == a$moi[i])) { san <- san + 1; a$tt[i] <- "da_dung"; next }
+    lech <- setdiff(unique(df$gvn[idx]), a$cu[i])
+    if (a$cu[i] != "" && length(lech)) cat("  ! ", a$lhp[i], ": TKB đang ghi", paste(lech, collapse = ", "),
+                                            "khác GV cũ", a$cu[i], "- vẫn đổi sang", a$moi[i], "\n")
+    df$gv[idx]  <- a$ma_moi[i]
+    df$gvn[idx] <- a$moi[i]
+    a$tt[i] <- "doi"; doi <- doi + 1
+  }
+  if (is.null(a$tt)) a$tt <- character(nrow(a))
+  a$tt[is.na(a$tt)] <- ""
+  a$nhan <- nhan
+  adj[[length(adj) + 1]] <- a
+  cat("Điều chỉnh", shQuote(nhan), ":", doi, "lớp đổi GV,", san, "lớp TKB đã đúng sẵn\n")
+}
+adj <- if (length(adj)) do.call(rbind, adj) else NULL
+
 # ---- Bổ sung Mã GV còn trống (có tên nhưng thiếu mã) ------------------
 #  ưu tiên mã đã xuất hiện trong chính TKB, sau đó tới sheet DS GIANG VIEN
 map_tkb <- unique(df[df$gv != "" & df$gvn != "", c("gvn", "gv")])
@@ -133,7 +189,7 @@ rows <- lapply(seq_len(nrow(df)), function(i) list(
   lop = d_lop$i[i], kh = df$khoa[i], ng = d_ng$i[i],
   d = df$d[i], ts = df$ts[i], te = df$te[i], p = df$phong[i],
   gv = df$gv[i], gvn = df$gvn[i], ss = df$siso[i], sc = df$suc[i],
-  w = I(df$w[[i]]), bm = d_bm$i[i], dc = df$dc[i], cn = df$cn[i]
+  w = I(df$w[[i]]), bm = d_bm$i[i], dc = df$dc[i]
 ))
 
 # ---- Danh sách môn cho mục "Danh sách giảng viên HK262" ------------

@@ -13,13 +13,15 @@ File này là "bộ nhớ" của dự án. Khi muốn sửa hoặc thêm chức 
 - `build_tkb.R` (R, gói `readxl`, `jsonlite`): đọc Excel → chuẩn hoá → chèn JSON vào chỗ `/*__TKB_DATA__*/` của `template.html` → ghi `index.html`. Tự `setwd()` về thư mục chứa script; nếu thư mục chỉ có một file `.xlsx` thì dùng luôn, không thì hỏi `file.choose()`. Cuối script hỏi có đẩy lên GitHub không (chỉ khi thư mục đã là repo git).
 - `template.html`: toàn bộ giao diện (HTML, CSS, JS thuần, font Be Vietnam Pro). Không dùng thư viện.
 - `index.html`: sản phẩm dựng ra; là file duy nhất GitHub Pages phục vụ.
+- **File điều chỉnh GV** (vd `BM_SX-Đieu_chinh_13.12.xlsx`): mọi file `.xlsx` khác trong thư mục có một dòng tiêu đề chứa `Mã LHP` và `GV mới` (trong 12 dòng đầu) đều được coi là file điều chỉnh, áp lên TKB gốc theo thứ tự ngày sửa file. Cột dùng: Mã LHP, GV cũ, Mã GV mới, GV mới. Mã LHP `_05` áp cho cả `_0501…_0503`. Nếu TKB đang ghi GV khác "GV cũ", script in cảnh báo nhưng vẫn đổi. File TKB gốc là file có sheet `Sheet1` (ưu tiên tên `TKB_BM_HK262.xlsx`). Chạy tay: `Rscript build_tkb.R <TKB gốc>.xlsx <điều chỉnh 1>.xlsx …`.
+- **Không hiển thị lịch sử thay đổi** (yêu cầu 14/12/2026): web sửa thẳng GV, không có bảng điều chỉnh, không có nhãn "Có cập nhật", không đưa cột "Ghi chú cập nhật" của Excel lên trang, dòng nguồn chỉ ghi tên file TKB gốc. Chỉ giữ ghi chú lịch học thật ở cột "Bộ môn điều chỉnh theo thực tế" (vd "Học GDQP tuần 28,29"), hiện ở thẻ "Ghi chú lớp học", nhãn trên ô lịch và hộp chi tiết.
 - Mục "Danh sách giảng viên HK262": danh sách môn và GV trưởng nhóm đọc từ sheet `GV Truong nhom HP` (cột Mã MH, Tên học phần, TÊN GV TRƯỞNG NHÓM HP; biến `sheet_nhom`). Nếu không có sheet này thì lấy mọi môn của bộ môn `bm_ds` (mặc định Bộ môn Sản xuất sản phẩm đa phương tiện) và để trống trưởng nhóm.
 - Mã GV thiếu được bổ sung theo tên từ chính TKB rồi từ sheet `DS GIANG VIEN` (chỉ lấy mã + tên, **không** lấy email, số điện thoại).
 - **Không bao giờ đưa file Excel lên GitHub** (`.gitignore` chặn `*.xlsx`).
 
 ## Dữ liệu trong trang (`const D`)
 
-`{hk, w0, d0, dot:[{ten,tu,den}], nguon, capnhat, share_url, lop:[...], ng:[...], bm:[...], nhom:[{mh,hp,tn,bm}], rows:[...]}`. Mỗi `row`: `mh, lhp, hp, tc, lop(idx), kh, ng(idx), d (2..8 = Thứ 2..CN), ts, te (tiết), p (phòng), gv (mã), gvn (tên), ss, sc, w:[tuần], bm(idx), dc (GDQP), cn (ghi chú cập nhật)`.
+`{hk, w0, d0, dot:[{ten,tu,den}], nguon, capnhat, share_url, lop:[...], ng:[...], bm:[...], nhom:[{mh,hp,tn,bm}], rows:[...]}`. Mỗi `row`: `mh, lhp, hp, tc, lop(idx), kh, ng(idx), d (2..8 = Thứ 2..CN), ts, te (tiết), p (phòng), gv (mã), gvn (tên), ss, sc, w:[tuần], bm(idx), dc (ghi chú lịch học, vd GDQP)`.
 
 ## Quy tắc hiển thị
 
@@ -37,6 +39,11 @@ File này là "bộ nhớ" của dự án. Khi muốn sửa hoặc thêm chức 
 ## Thiết kế
 
 Giống web nctt-web: đỏ `#d13b23`, xanh nhạt `--sky`, chữ gần đen, nút đen; tiêu đề Thứ màu vàng như mẫu TKB của bộ môn; có chế độ tối qua `light-dark()`. Đọc tốt ở 390px và desktop. Có `<meta name="robots" content="noindex">` để hạn chế Google lập chỉ mục.
+
+## Lịch sử dữ liệu
+
+- 12/12/2026: TKB gốc `TKB_BM_HK262.xlsx` (1181 dòng, 801 LHP).
+- 14/12/2026: áp `BM_SX-Đieu_chinh_13.12.xlsx`: 6 lớp đổi GV (HU 18, 22, 23; VHH 14, 36, 39), 6 lớp Nhiếp ảnh số đã đúng từ 12.12. Sau điều chỉnh: toàn TKB 0 trùng lịch; không còn chuyển cơ sở cùng buổi; Nguyễn Thị Hà Quyên còn 5 trường hợp sáng CS3 (đến 12g00) → chiều CS1 (13g00). Trần Vũ Duy, Lê Văn Thịnh chưa có mã GV.
 
 ## Số liệu mục Danh sách giảng viên
 

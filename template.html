@@ -484,8 +484,8 @@ function renderWho(o,all,cl){
       if(!(a.te<b.ts||b.te<a.ts))continue;const[f,s2]=a.te<b.ts?[a,b]:[b,a];const gap=(t=>{const[h1,m1]=TIET[f.te][1].split(':'),[h2,m2]=TIET[s2.ts][0].split(':');return(h2*60+ +m2)-(h1*60+ +m1)})();
       mv.push(`<li><b>${THU[d]}</b>: ${esc(f.cs)} (đến ${g(TIET[f.te][1])}) → ${esc(s2.cs)} (từ ${g(TIET[s2.ts][0])})${gap>=0?`, nghỉ ${gap} phút`:''} — tuần ${ranges(w)}</li>`)}}
     if(mv.length)h+=`<div class="card info"><h3>Di chuyển giữa các cơ sở trong ngày</h3><ul>${mv.join('')}</ul></div>`;
-    const notes=[...new Map(all.filter(r=>r.cn||r.dc).map(r=>[r.base+r.cn+r.dc,r])).values()];
-    if(notes.length)h+=`<div class="card info"><h3>Ghi chú & cập nhật</h3><ul>${notes.map(r=>`<li>${esc(r.hp)} · LHP ${esc(r.suf)}: ${esc([r.dc,r.cn].filter(Boolean).join(' · '))}</li>`).join('')}</ul></div>`}
+    const notes=[...new Map(all.filter(r=>r.dc).map(r=>[r.base+r.dc,r])).values()];
+    if(notes.length)h+=`<div class="card info"><h3>Ghi chú lớp học</h3><ul>${notes.map(r=>`<li>${esc(r.hp)} · LHP ${esc(r.suf)}: ${esc(r.dc)}</li>`).join('')}</ul></div>`}
   $('#note').innerHTML=h}
 
 function renderCtl(all){
@@ -514,7 +514,7 @@ function renderGrid(vis,all){const bs=blocks(vis);const days=[2,3,4,5,6,7];if(bs
     const un=S.sel.type!=='gv'&&!b.who;
     const tp=nar?'':` · Tiết ${b.ts}-${b.te}`;
     const l2=S.sel.type==='gv'?`${esc(b.hp)}${tp}`:S.sel.type==='mh'?`${un?'Chưa phân công':esc(b.gvn||b.gv)}${tp}`:`${esc(b.hp)} · ${un?'Chưa phân công':esc(b.gvn)}`;
-    const tags=[cid?'<span class="tag c">Trùng lịch</span>':'',b.dc?`<span class="tag">${esc(b.dc)}</span>`:'',b.cn?'<span class="tag">Có cập nhật</span>':''].join('');
+    const tags=[cid?'<span class="tag c">Trùng lịch</span>':'',b.dc?`<span class="tag">${esc(b.dc)}</span>`:''].join('');
     return `<button type="button" class="blk${cid?' clash':''}${un?' empty':''}${nar?' nar':''}" data-id="${b.id}" style="--h:${hueOf(ck(b))};top:${top}%;height:${bot-top}%;left:${b.lane/b.nl*100}%;width:${100/b.nl}%"><span class="t1">${esc(lhpLbl(b))}${nar?'<br>':' · '}${esc(roomLbl(b))}</span><span>${l2}</span><span class="t3">Tuần ${ranges(b.w)} · ${g(TIET[b.ts][0])}–${g(TIET[b.te][1])}</span>${tags}</button>`}).join('')+`</div>`});
   h+=`</div></div>`;
   const mh=[...new Map(vis.map(r=>[ck(r),r])).values()];
@@ -537,9 +537,9 @@ function renderAgenda(all){const ws=S.wk!=null?[S.wk]:S.dot?WEEKS.filter(w=>w>=D
 let lastTable=[];
 function renderList(vis){const bs=blocks(vis);
   const head=['Môn học','Mã MH','LHP','Thứ','Tiết','Giờ','Phòng','Tuần học','Đợt','Khóa','Sĩ số','Giảng viên','Ghi chú'];
-  lastTable=[head,...bs.map(b=>[b.hp,b.mh,b.rows.map(r=>r.lhp).join(', '),THU[b.d],b.ts+'-'+b.te,g(TIET[b.ts][0])+'–'+g(TIET[b.te][1]),b.ps.join(', '),ranges(b.w),dotLabel(b.w),b.kh,b.ss,b.gvn||'Chưa phân công',[b.dc,b.cn].filter(Boolean).join(' · ')])];
+  lastTable=[head,...bs.map(b=>[b.hp,b.mh,b.rows.map(r=>r.lhp).join(', '),THU[b.d],b.ts+'-'+b.te,g(TIET[b.ts][0])+'–'+g(TIET[b.te][1]),b.ps.join(', '),ranges(b.w),dotLabel(b.w),b.kh,b.ss,b.gvn||'Chưa phân công',[b.dc].filter(Boolean).join(' · ')])];
   $('#vList').innerHTML=bs.length?`<div class="scroll"><table class="tb stack"><thead><tr>${['Môn học','LHP','Thứ','Tiết · giờ','Phòng','Tuần học','Đợt','Khóa · sĩ số',S.sel.type==='gv'?'Ghi chú':'Giảng viên'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${bs.map(b=>{const c=b.rows.some(x=>S.clashIds.has(x.id));
-    return `<tr class="${c?'clash':''}" data-id="${b.id}"><td><span class="sw" style="--h:${hueOf(ck(b))}"></span><b>${esc(b.hp)}</b><br><small>${esc(b.mh)}</small></td><td>${esc(lhpLbl(b))}</td><td>${THU[b.d]}</td><td>${b.ts}-${b.te}<br><small>${g(TIET[b.ts][0])}–${g(TIET[b.te][1])}</small></td><td>${esc(b.ps.join(', '))}</td><td>${ranges(b.w)}</td><td>${dotLabel(b.w)}</td><td>${esc(b.kh)} · ${esc(b.ss)}</td><td>${S.sel.type==='gv'?esc([c?'Trùng lịch':'',b.dc,b.cn].filter(Boolean).join(' · ')):esc(b.gvn||'Chưa phân công')}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Bấm một dòng để xem chi tiết. Nút “Sao chép bảng” chép toàn bộ bảng này để dán vào Excel.</p>`:'<div class="empty-msg">Không có lịch trong phạm vi đang lọc.</div>'}
+    return `<tr class="${c?'clash':''}" data-id="${b.id}"><td><span class="sw" style="--h:${hueOf(ck(b))}"></span><b>${esc(b.hp)}</b><br><small>${esc(b.mh)}</small></td><td>${esc(lhpLbl(b))}</td><td>${THU[b.d]}</td><td>${b.ts}-${b.te}<br><small>${g(TIET[b.ts][0])}–${g(TIET[b.te][1])}</small></td><td>${esc(b.ps.join(', '))}</td><td>${ranges(b.w)}</td><td>${dotLabel(b.w)}</td><td>${esc(b.kh)} · ${esc(b.ss)}</td><td>${S.sel.type==='gv'?esc([c?'Trùng lịch':'',b.dc].filter(Boolean).join(' · ')):esc(b.gvn||'Chưa phân công')}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Bấm một dòng để xem chi tiết. Nút “Sao chép bảng” chép toàn bộ bảng này để dán vào Excel.</p>`:'<div class="empty-msg">Không có lịch trong phạm vi đang lọc.</div>'}
 
 let freeMh=null,freeOnly=true,freeMore=60;
 function renderFree(all){const mine=[...new Set(all.map(r=>r.mh))];
@@ -616,7 +616,7 @@ function openDlg(id){const r0=R[id];const all=rowsSel();const b=blocks(all).find
   $('#dlg').style.setProperty('--h',hueOf(ck(b)));
   $('#dlg').innerHTML=`<button class="x" type="button" aria-label="Đóng" id="dx">×</button><h3 id="dlgT">${esc(b.hp)}</h3><div style="color:var(--mute)">${esc(b.mh)} · ${esc(b.tc)} tín chỉ · ${esc(b.bmS)}</div>
   ${cl.map(c=>`<div class="alert">Trùng lịch với ${esc(c.o.hp)} (LHP ${esc(c.o.suf)}, ${THU[c.o.d]} tiết ${c.o.ts}-${c.o.te}, ${esc(c.o.p)}) ở tuần ${ranges(c.w)}</div>`).join('')}
-  ${b.dc?`<div class="alert i">${esc(b.dc)}</div>`:''}${b.cn?`<div class="alert i">${esc(b.cn)}</div>`:''}
+  ${b.dc?`<div class="alert i">${esc(b.dc)}</div>`:''}
   <dl><dt>Lớp học phần</dt><dd>${esc(b.rows.map(r=>r.lhp).join(', '))}</dd><dt>Giảng viên</dt><dd>${esc(b.gvn||'Chưa phân công')}${b.gv?' · '+esc(b.gv):''}</dd>
   <dt>Lịch</dt><dd>${THUL[b.d]}, tiết ${b.ts}-${b.te} · ${g(TIET[b.ts][0])} – ${g(TIET[b.te][1])} (${b.dur} tiết)</dd><dt>Phòng</dt><dd>${esc(b.ps.join(', '))} · cơ sở ${esc(b.cs)}</dd>
   <dt>Tuần học</dt><dd>${ranges(b.w)} · ${dotLabel(b.w)} · ${b.w.length} buổi = ${b.w.length*b.dur} tiết</dd>
